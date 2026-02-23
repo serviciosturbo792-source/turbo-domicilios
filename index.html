@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Servicios Turbo Zarzal</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="hero">
+    <img src="/static/logo.jpg" alt="Logo" class="logo">
+    <h1>⚡ Servicios Turbo Zarzal ⚡</h1>
+    <p class="subtitle">Tus pedidos a un solo click</p>
+  </header>
+
+  <main class="card">
+    <h2>Cálculo por Barrios</h2>
+    <form id="pedidoForm" onsubmit="return handleSubmit(event)">
+      <label>Nombre *</label>
+      <input type="text" id="nombre" required>
+
+      <label>Dirección Origen *</label>
+      <input type="text" id="origen" required placeholder="Barrio o dirección origen">
+
+      <label>Dirección Destino *</label>
+      <input type="text" id="destino" required placeholder="Barrio o dirección destino">
+
+      <label>Teléfono</label>
+      <input type="text" id="telefono" placeholder="+57 3XX...">
+
+      <label>Nota</label>
+      <textarea id="nota" placeholder="Indicaciones adicionales"></textarea>
+
+      <div class="buttons">
+        <button type="reset" class="btn btn-gray">Limpiar</button>
+        <button type="submit" class="btn btn-green">Confirmar</button>
+      </div>
+    </form>
+
+    <div id="result" class="result" style="display:none;"></div>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; Servicios Turbo Zarzal</p>
+  </footer>
+
+<script>
+async function handleSubmit(e){
+  e.preventDefault();
+  const nombre = document.getElementById('nombre').value;
+  const origen = document.getElementById('origen').value;
+  const destino = document.getElementById('destino').value;
+  const telefono = document.getElementById('telefono').value;
+  const nota = document.getElementById('nota').value;
+
+  const payload = { nombre, origen, destino, telefono, nota };
+
+  try {
+    const res = await fetch('/submit', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if(data.status === 'ok'){
+      document.getElementById('result').style.display = 'block';
+      document.getElementById('result').innerText = 'Pedido guardado. Abriendo WhatsApp...';
+      // Open WhatsApp in a new tab so user confirms sending
+      window.open(data.wa_url, '_blank');
+    } else {
+      document.getElementById('result').style.display = 'block';
+      document.getElementById('result').innerText = 'Error: ' + (data.message || 'error desconocido');
+    }
+  } catch (err){
+    document.getElementById('result').style.display = 'block';
+    document.getElementById('result').innerText = 'Error: ' + err;
+  }
+  return false;
+}
+</script>
+
+</body>
+</html>
